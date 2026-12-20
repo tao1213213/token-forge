@@ -1,0 +1,24 @@
+{
+  "name": "token-forge",
+  "displayName": "极致压缩 · Token Forge",
+  "version": "0.1.0",
+  "description": "Persistent extreme compression for dialogue and context: three-tier lossless storage (L0 raw archive + L1 compressed cards with pointers + L2 minimal index), deterministic verifier, and a rule/lesson feedback loop that keeps compressing until the token saving holds.",
+  "descriptionZh": "面向对话/上下文的持久极致压缩：三层无损存储（L0 原文库 + L1 带指针压缩卡 + L2 极简索引）、确定性还原校验器、教训/规则闭环，持续迭代把 token 省到极致且关键信息可回捞。",
+  "author": {
+    "name": "tao1213213",
+    "url": "https://github.com/tao1213213"
+  },
+  "license": "MIT",
+  "keywords": [
+    "token",
+    "compression",
+    "context",
+    "lossless",
+    "memory",
+    "qoder-plugin",
+    "zh"
+  ],
+  "skills": [
+    "./skills/token-forge"
+  ]
+}

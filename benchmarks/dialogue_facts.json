@@ -1,0 +1,125 @@
+{
+  "recall_count": 20,
+  "facts": [
+    {
+      "fact": "失败重试 3 次",
+      "question": "失败后重试几次？",
+      "line_hint": 11,
+      "key": "3 次"
+    },
+    {
+      "fact": "请求超时 120 秒",
+      "question": "请求超时时间是多少秒？",
+      "line_hint": 15,
+      "key": "120 秒"
+    },
+    {
+      "fact": "预算 4200 元",
+      "question": "这次预算多少元？",
+      "line_hint": 35,
+      "key": "4200 元"
+    },
+    {
+      "fact": "上线日期定在 2026-12-20",
+      "question": "上线日期定在哪天？",
+      "line_hint": 57,
+      "key": "2026-12-20"
+    },
+    {
+      "fact": "压测目标 5000 QPS",
+      "question": "压测目标是多少 QPS？",
+      "line_hint": 27,
+      "key": "5000"
+    },
+    {
+      "fact": "内存上限 8GB",
+      "question": "内存上限设为多少？",
+      "line_hint": 67,
+      "key": "8GB"
+    },
+    {
+      "fact": "日志保留 30 天",
+      "question": "日志保留多少天？",
+      "line_hint": 29,
+      "key": "30 天"
+    },
+    {
+      "fact": "索引上限 1000 字",
+      "question": "索引字数上限是多少？",
+      "line_hint": 33,
+      "key": "1000"
+    },
+    {
+      "fact": "网关选型用 Harbor",
+      "question": "网关选型用了哪个产品？",
+      "line_hint": 13,
+      "key": "Harbor"
+    },
+    {
+      "fact": "代码助手统一换成 Codex",
+      "question": "代码助手统一换成了什么？",
+      "line_hint": 1,
+      "key": "Codex"
+    },
+    {
+      "fact": "压缩引擎定名 QuietAgent",
+      "question": "压缩引擎定名叫什么？",
+      "line_hint": 2,
+      "key": "QuietAgent"
+    },
+    {
+      "fact": "决定改用 SQLite 存索引",
+      "question": "索引最终决定换用什么存储？",
+      "line_hint": 18,
+      "key": "SQLite"
+    },
+    {
+      "fact": "决定放弃 Redis 方案",
+      "question": "最终放弃了哪个缓存方案？",
+      "line_hint": 23,
+      "key": "Redis"
+    },
+    {
+      "fact": "不要删除备份",
+      "question": "关于备份有什么明确要求？",
+      "line_hint": 6,
+      "key": "不要删除"
+    },
+    {
+      "fact": "禁止外网访问",
+      "question": "内网环境对访问有什么禁令？",
+      "line_hint": 17,
+      "key": "禁止外网"
+    },
+    {
+      "fact": "待办：补端到端测试",
+      "question": "还有哪些待办要补测试？",
+      "line_hint": 41,
+      "key": "端到端测试"
+    },
+    {
+      "fact": "待办：更新部署文档",
+      "question": "还有什么文档要更新？",
+      "line_hint": 9,
+      "key": "部署文档"
+    },
+    {
+      "fact": "回归测试覆盖 126 个用例",
+      "question": "回归测试覆盖多少用例？",
+      "line_hint": 50,
+      "key": "126"
+    },
+    {
+      "fact": "CPU 占用超过 75% 就告警",
+      "question": "CPU 占用超过多少会告警？",
+      "line_hint": 56,
+      "key": "75%"
+    },
+    {
+      "fact": "负责人是周工",
+      "question": "这次由谁负责？",
+      "line_hint": 48,
+      "key": "周工"
+    }
+  ]
+}

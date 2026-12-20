@@ -1,0 +1,125 @@
+{
+  "recall_count": 20,
+  "facts": [
+    {
+      "fact": "每分钟重试三次",
+      "question": "失败后每分钟重试几次？",
+      "line_hint": 17,
+      "key": "三次"
+    },
+    {
+      "fact": "请求超时 45 秒",
+      "question": "请求超时是多少秒？",
+      "line_hint": 16,
+      "key": "45 秒"
+    },
+    {
+      "fact": "预算 7800 元",
+      "question": "这次预算多少元？",
+      "line_hint": 1,
+      "key": "7800 元"
+    },
+    {
+      "fact": "评审在二〇二六年十一月八日",
+      "question": "评审在哪天？",
+      "line_hint": 4,
+      "key": "二〇二六年十一月八日"
+    },
+    {
+      "fact": "压测并发上限 50",
+      "question": "压测并发上限是多少？",
+      "line_hint": 9,
+      "key": "50"
+    },
+    {
+      "fact": "内存上限 16GB",
+      "question": "内存上限多大？",
+      "line_hint": 19,
+      "key": "16GB"
+    },
+    {
+      "fact": "每批最多 LIMIT 50",
+      "question": "每批最多取多少条？",
+      "line_hint": 7,
+      "key": "LIMIT 50"
+    },
+    {
+      "fact": "日志保留 90 天",
+      "question": "日志保留多久？",
+      "line_hint": 10,
+      "key": "90 天"
+    },
+    {
+      "fact": "最大失败次数 --maxfail=3",
+      "question": "pytest 的最大失败次数参数是什么？",
+      "line_hint": 6,
+      "key": "--maxfail=3"
+    },
+    {
+      "fact": "缓存命中率目标 2.5%",
+      "question": "缓存命中率目标是多少？",
+      "line_hint": 13,
+      "key": "2.5%"
+    },
+    {
+      "fact": "温度下限 -5",
+      "question": "温度下限设为多少？",
+      "line_hint": 12,
+      "key": "-5"
+    },
+    {
+      "fact": "依赖版本 v1.2.3",
+      "question": "依赖锁定在哪个版本？",
+      "line_hint": 3,
+      "key": "v1.2.3"
+    },
+    {
+      "fact": "数据库用 PostgreSQL-16.4",
+      "question": "用哪个数据库版本？",
+      "line_hint": 14,
+      "key": "PostgreSQL-16.4"
+    },
+    {
+      "fact": "region: ap-east-1",
+      "question": "部署区域设在哪个 region？",
+      "line_hint": 1,
+      "key": "ap-east-1"
+    },
+    {
+      "fact": "二期在2027-03-01启动",
+      "question": "二期什么时候启动？",
+      "line_hint": 3,
+      "key": "2027-03-01"
+    },
+    {
+      "fact": "不是不可以先做灰度",
+      "question": "先做灰度可不可以？",
+      "line_hint": 1,
+      "key": "不是不可以"
+    },
+    {
+      "fact": "不得不回滚昨天的发布",
+      "question": "昨天的发布怎么处理了？",
+      "line_hint": 3,
+      "key": "不得不"
+    },
+    {
+      "fact": "禁止直接改生产配置",
+      "question": "生产配置有什么禁令？",
+      "line_hint": 2,
+      "key": "禁止直接改"
+    },
+    {
+      "fact": "不要提交密钥文件",
+      "question": "密钥文件有什么提交要求？",
+      "line_hint": 8,
+      "key": "不要提交"
+    },
+    {
+      "fact": "决定把日志挪到冷存储",
+      "question": "日志最终决定挪到哪里？",
+      "line_hint": 11,
+      "key": "冷存储"
+    }
+  ]
+}

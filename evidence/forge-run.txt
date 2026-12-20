@@ -1,0 +1,45 @@
+# token-forge forge.py run (2026-12-20T11:19:53Z)
+# command: cd C:\Qoder工作区\token-forge && TOKEN_FORGE_HOME=<tmp> python -m unittest tests.test_forge -v
+TOKEN_FORGE_HOME=/tmp/tmp.2ui3R4bcxh
+
+test_f_non_rule_like_lesson_produces_rule (tests.test_forge.TestCandidateFlow.test_f_non_rule_like_lesson_produces_rule) ... ok
+test_f_replay_reports_hit_rate_and_demotes_self_miss (tests.test_forge.TestCandidateFlow.test_f_replay_reports_hit_rate_and_demotes_self_miss) ... ok
+test_f_rule_that_misses_own_lesson_is_candidate (tests.test_forge.TestCandidateFlow.test_f_rule_that_misses_own_lesson_is_candidate) ... ok
+test_d_duplicate_again_after_retire_creates_fresh_rule (tests.test_forge.TestDuplicateAndIdempotency.test_d_duplicate_again_after_retire_creates_fresh_rule) ... ok
+test_d_duplicate_again_when_own_rule_was_demoted (tests.test_forge.TestDuplicateAndIdempotency.test_d_duplicate_again_when_own_rule_was_demoted) ... ok
+test_g_readd_is_idempotent (tests.test_forge.TestDuplicateAndIdempotency.test_g_readd_is_idempotent) ... ok
+test_no_apply_flag_only_stores_lesson (tests.test_forge.TestDuplicateAndIdempotency.test_no_apply_flag_only_stores_lesson) ... ok
+test_export_import_roundtrip_idempotent (tests.test_forge.TestExportImport.test_export_import_roundtrip_idempotent) ... ok
+test_import_into_fresh_db (tests.test_forge.TestExportImport.test_import_into_fresh_db) ... ok
+test_a_mistake_lesson_creates_active_rule_with_pattern (tests.test_forge.TestLessonToRule.test_a_mistake_lesson_creates_active_rule_with_pattern) ... ok
+test_rule_like_text_is_kept_verbatim (tests.test_forge.TestLessonToRule.test_rule_like_text_is_kept_verbatim) ... ok
+test_e_rollback_to_version_1 (tests.test_forge.TestRollback.test_e_rollback_to_version_1) ... ok
+test_fallback_without_forge_common (tests.test_forge.TestRuleAdmin.test_fallback_without_forge_common) ... ok
+test_rule_add_active_and_retire_unknown (tests.test_forge.TestRuleAdmin.test_rule_add_active_and_retire_unknown) ... ok
+test_rule_add_is_idempotent_candidate_and_listed (tests.test_forge.TestRuleAdmin.test_rule_add_is_idempotent_candidate_and_listed) ... ok
+test_b_paraphrase_hits_and_increments (tests.test_forge.TestRuleCheck.test_b_paraphrase_hits_and_increments) ... ok
+test_c_unrelated_text_misses_exit_1 (tests.test_forge.TestRuleCheck.test_c_unrelated_text_misses_exit_1) ... ok
+test_retired_rule_is_not_matched (tests.test_forge.TestRuleCheck.test_retired_rule_is_not_matched) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.585s
+
+OK
+
+EXIT_CODE=0
+
+# CLI smoke (same TOKEN_FORGE_HOME)
+{"lesson_id": 1, "duplicate": false, "rule_id": 1, "retired": null, "rule": "当文件路径含空格时先核对再执行", "pattern": "引号|空格|路径", "state": "active"}
+exit=0
+{"hit": true, "rule_id": 1, "version": 1, "rule": "当文件路径含空格时先核对再执行", "score": 3}
+exit=0
+{"hit": false, "rule_id": null, "version": null, "rule": null, "score": 0}
+exit=1
+{"rule_id": 2, "version": 2, "text": "禁止把密钥写进仓库", "state": "candidate", "pattern": "仓库|写进|密钥|把密|止把|禁止|进仓|钥写", "duplicate": false}
+exit=0
+[{"id": 1, "version": 1, "text": "当文件路径含空格时先核对再执行", "state": "active", "hits": 1, "source_lesson": 1, "pattern": "引号|空格|路径", "created_at": "2026-12-20T19:19:54+08:00"}, {"id": 2, "version": 2, "text": "禁止把密钥写进仓库", "state": "candidate", "hits": 0, "source_lesson": 0, "pattern": "仓库|写进|密钥|把密|止把|禁止|进仓|钥写", "created_at": "2026-12-20T19:19:54+08:00"}]
+exit=0
+{"lessons": 1, "matched": 1, "hit_rate": 1.0, "missed_lessons": [], "demoted_rules": []}
+exit=0
+{"docs": 0, "lessons": 1, "rules_active": 1, "rules_candidate": 1, "rules_retired": 0, "total_hits": 1, "latest_version": 2}
+exit=0

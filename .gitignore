@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Build / package output
+dist/
+build/
+*.zip
+
+# Local runtime data (TOKEN_FORGE_HOME default; never commit stores or DB)
+store/
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+
+# Evidence / benchmark scratch produced by run_acceptance.py
+evidence/*.json
+evidence/*.jsonl
+evidence/*.log
+
+# Secrets / local env
+.env
+.env.*
+*.pem
+*.key
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

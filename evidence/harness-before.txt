@@ -1,0 +1,21 @@
+test_bench_files_exist (tests.test_acceptance.BenchmarkFilesExistTest.test_bench_files_exist) ... ok
+test_dialogue_size_at_least_100k_chars (tests.test_acceptance.BenchmarkFilesExistTest.test_dialogue_size_at_least_100k_chars) ... ok
+test_doc_size_about_20k_chars (tests.test_acceptance.BenchmarkFilesExistTest.test_doc_size_about_20k_chars) ... ok
+test_table_about_50_rows (tests.test_acceptance.BenchmarkFilesExistTest.test_table_about_50_rows) ... ok
+test_generated_dialogue_matches_reference_structure (tests.test_acceptance.DeterminismTest.test_generated_dialogue_matches_reference_structure) ... ok
+test_each_entry_has_required_fields (tests.test_acceptance.DialogueFactsJsonTest.test_each_entry_has_required_fields) ... ok
+test_fact_and_key_are_not_trivial_strings (tests.test_acceptance.DialogueFactsJsonTest.test_fact_and_key_are_not_trivial_strings) ... ok
+test_has_20_entries (tests.test_acceptance.DialogueFactsJsonTest.test_has_20_entries) ... ok
+test_line_hint_points_to_line_containing_fact_and_key (tests.test_acceptance.DialogueFactsJsonTest.test_line_hint_points_to_line_containing_fact_and_key) ... ok
+test_at_least_60_distinct_facts_present (tests.test_acceptance.DialogueQualityTest.test_at_least_60_distinct_facts_present) ... ok
+test_contains_realistic_filler_noise (tests.test_acceptance.DialogueQualityTest.test_contains_realistic_filler_noise) ... ok
+test_fact_kinds_covered (tests.test_acceptance.DialogueQualityTest.test_fact_kinds_covered) ... ok
+test_speaker_tags_and_turns (tests.test_acceptance.DialogueQualityTest.test_speaker_tags_and_turns) ... ok
+test_run_acceptance_compiles (tests.test_acceptance.HarnessScriptsTest.test_run_acceptance_compiles) ... ok
+test_run_acceptance_declares_checks (tests.test_acceptance.HarnessScriptsTest.test_run_acceptance_declares_checks) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.014s
+
+OK
+EXIT=0
