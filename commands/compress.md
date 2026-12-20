@@ -2,6 +2,7 @@
 description: 把长对话/长上下文压进 token-forge 三层无损存储，拿回 doc_id 与 L2 索引
 argument-hint: <file | ->
 ---
+> 说明：本机 Qoder 不把 `commands/*.md` 扫描成斜杠命令；真正入口是技能 `/token-forge:token-forge` + 动作词。本文件仅作动作规格参考。
 
 # /token-forge:compress
 

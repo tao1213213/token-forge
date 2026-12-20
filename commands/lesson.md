@@ -2,6 +2,7 @@
 description: 把一次错误/教训/成功记成规则；或检查当前上下文是否命中已有规则
 argument-hint: ["add <一句话>" | "check <文本>"]
 ---
+> 说明：本机 Qoder 不把 `commands/*.md` 扫描成斜杠命令；真正入口是技能 `/token-forge:token-forge` + 动作词。本文件仅作动作规格参考。
 
 # /token-forge:lesson
 

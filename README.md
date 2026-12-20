@@ -28,15 +28,20 @@ install_extension(source="local", kind="plugin", filePath="<...>/token-forge-0.1
 
 **脚本在哪**：安装后脚本在插件缓存目录 `~/.qoder-cn/plugins/cache/local/token-forge/<版本>/scripts/`。不确定时跑 `python <plugin>/scripts/selfcheck.py`，它会打印 `scripts_dir` 和 store 路径。
 
-## 命令入口（对话里直接用）
+## 怎么用（Qoder 里）
 
-| 命令 | 作用 |
+**入口是技能**：在会话里说 `/token-forge:token-forge 压缩 长对话.txt`，或直接说动作词（压缩 / 校验 / 回捞 / 记教训 / 账本 / 自检），技能会路由到对应脚本。
+
+> 本机 Qoder 只加载插件的 `skills`（`commands/*.md` 不会被扫描成斜杠命令），所以不依赖 commands。
+
+| 动作 | 做什么 |
 |---|---|
-| `/token-forge:compress <file>` | 压进三层存储，拿回 `doc_id` 与 L2 索引 |
-| `/token-forge:verify <doc_id>` | 校验压缩卡 vs L0（exit 0 过 / 2 挂） |
-| `/token-forge:recall <doc_id> <query>` | 按指针回捞事实 |
-| `/token-forge:lesson add\|check "<文本>"` | 记教训成规则 / 查规则命中 |
-| `/token-forge:list [--selfcheck]` | 列已压文档 + 环境自检 |
+| 压缩 `<file>` / `compress` | 压进三层存储，拿回 `doc_id` 与 L2 索引 |
+| 校验 `<doc_id>` / `verify` | 校验压缩卡 vs L0（exit 0 过 / 2 挂） |
+| 回捞 `<doc_id> <query>` / `recall` | 按指针回捞事实 |
+| 记教训 / `lesson` | 记教训成规则 / 查规则命中 |
+| 账本 / `list` | 列已压文档 |
+| 自检 / `selfcheck` | 安装自检（打印 `scripts_dir`） |
 
 ## 命令行
 

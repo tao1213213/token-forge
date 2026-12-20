@@ -2,6 +2,7 @@
 description: 从已压入 token-forge 的文档里按问题回捞事实，带 L0 原文指针
 argument-hint: <doc_id> <query>
 ---
+> 说明：本机 Qoder 不把 `commands/*.md` 扫描成斜杠命令；真正入口是技能 `/token-forge:token-forge` + 动作词。本文件仅作动作规格参考。
 
 # /token-forge:recall
 

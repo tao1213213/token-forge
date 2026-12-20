@@ -1,6 +1,6 @@
 ---
 name: token-forge
-description: "把长对话/长上下文压到极致、关键信息一个不丢的持久压缩引擎：L0 原文库 + L1 带指针压缩卡 + L2 极简索引三层无损存储，校验器强制通过后才允许继续，教训→规则闭环越用越准。用于 压缩上下文、省token、长对话压缩、10万字变1千字、回忆历史、教训规则闭环 等场景；当对话变长、上下文窗口吃紧、需要\"上下文只装索引、细节按需回捞\"或想把踩过的坑沉淀成规则时使用。何时不用：逐字法务/医疗文本、代码文件本身、短文本无冗余——这三类不要压。"
+description: "把长对话/长上下文压到极致、关键信息一个不丢的持久压缩引擎：L0 原文库 + L1 带指针压缩卡 + L2 极简索引三层无损存储，校验器强制通过后才允许继续，教训→规则闭环越用越准。用于 压缩上下文、省token、长对话压缩、10万字变1千字、回忆历史、教训规则闭环，以及动作词 compress/verify/recall/lesson/list/selfcheck 触发的压缩、校验、回捞、记教训、查账本、自检 等场景；当对话变长、上下文窗口吃紧、需要\"上下文只装索引、细节按需回捞\"或想把踩过的坑沉淀成规则时使用。何时不用：逐字法务/医疗文本、代码文件本身、短文本无冗余——这三类不要压。"
 license: MIT
 ---
 
@@ -14,17 +14,31 @@ license: MIT
 **触发**：压缩上下文、省 token、长对话压缩、10 万字变 1 千字、回忆历史对话、把教训沉淀成规则、上下文窗口快满了、想把原文存档后只留索引。
 **不用**：逐字法务/医疗文本（一个字都不能改）、代码文件本身（要原样用）、短文本无冗余（压了不省还添风险）。
 
-## 命令入口（推荐，装完即可用）
+## 怎么调用（Qoder 里用技能触发；宿主不认 commands 斜杠命令）
 
-| 命令 | 作用 |
-|---|---|
-| `/token-forge:compress <file>` | 压进三层存储，拿回 `doc_id` 与索引 |
-| `/token-forge:verify <doc_id>` | 校验压缩卡与 L0 是否字节级一致 |
-| `/token-forge:recall <doc_id> <query>` | 按指针回捞事实 |
-| `/token-forge:lesson add\|check "<文本>"` | 记教训成规则 / 查当前上下文命中哪条规则 |
-| `/token-forge:list [--selfcheck]` | 列已压文档 + 环境自检 |
+**入口就是这个技能**：`/token-forge:token-forge` 后面跟一个动作词，或直接在消息里说动作 + 参数。收到下列任一词，直接走对应步骤，不要再问“你要干嘛”。
 
-命令里的 `<plugin>` 指插件安装目录；不确定位置先跑 `python <plugin>/scripts/selfcheck.py`，它会打印 `scripts_dir`。
+| 动作词（中/英） | 做什么 | 脚本 |
+|---|---|---|
+| `compress <文件或->` / 压缩 / 压上下文 | 落库压缩，拿 `doc_id` + 索引 | `compress.py` |
+| `verify <doc_id>` / 校验 | 校验压缩卡 vs L0（0 过 / 2 挂） | `verify_lossless.py` |
+| `recall <doc_id> <query>` / 回捞 / 回忆 | 按指针回捞事实 | `recall.py` |
+| `lesson add\|check "<文本>"` / 记教训 / 查规则 | 记教训成规则 / 查命中 | `forge.py` |
+| `list` / 账本 | 列已压文档 | `forge.py list` |
+| `selfcheck` / 自检 | 安装自检 | `selfcheck.py` |
+
+**`<plugin>` 指插件安装目录**：脚本在 `~/.qoder-cn/plugins/cache/local/token-forge/<版本>/scripts/`。第一次用先跑一次 `python <plugin>/scripts/selfcheck.py`，它会打印 `scripts_dir`；之后直接用这个路径。
+
+**三步上手**（照抄）：
+```bash
+# 1) 压缩（拿 doc_id + L2 索引）
+python <plugin>/scripts/compress.py 长对话.txt --json
+# 2) 校验必过（exit 0 才用）；上下文只放 L2 索引
+python <plugin>/scripts/verify_lossless.py <doc_id>
+# 3) 需要细节回捞；做完记教训
+python <plugin>/scripts/recall.py <doc_id> "超时是多少"
+python <plugin>/scripts/forge.py lesson add "上传前必须校验文件 sha256 摘要" --kind mistake
+```
 
 ## 工作流（决策点）
 

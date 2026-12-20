@@ -2,6 +2,7 @@
 description: 校验压缩卡与 L0 原文是否字节级一致（exit 0 过 / 2 挂）
 argument-hint: <doc_id>
 ---
+> 说明：本机 Qoder 不把 `commands/*.md` 扫描成斜杠命令；真正入口是技能 `/token-forge:token-forge` + 动作词。本文件仅作动作规格参考。
 
 # /token-forge:verify
 

@@ -2,6 +2,7 @@
 description: 列出已压入 token-forge 的文档（doc_id、标题、字数、时间），并做一次环境自检
 argument-hint: "[--selfcheck]"
 ---
+> 说明：本机 Qoder 不把 `commands/*.md` 扫描成斜杠命令；真正入口是技能 `/token-forge:token-forge` + 动作词。本文件仅作动作规格参考。
 
 # /token-forge:list
 

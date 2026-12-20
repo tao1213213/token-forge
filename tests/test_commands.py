@@ -29,6 +29,15 @@ class TestCommands(unittest.TestCase):
             head = text.split("---", 2)[1]
             self.assertIn("description:", head, f"{f.name} missing description")
 
+    def test_skill_routes_action_words(self):
+        """Hosts that do not register plugin commands rely on the skill: SKILL.md
+        must map the six action words to scripts."""
+        text = (ROOT / "skills" / "token-forge" / "SKILL.md").read_text(encoding="utf-8")
+        for word in ("compress", "verify", "recall", "lesson", "list", "selfcheck"):
+            self.assertIn(word, text, f"SKILL.md missing action word {word}")
+        for script in ("compress.py", "verify_lossless.py", "recall.py", "forge.py", "selfcheck.py"):
+            self.assertIn(script, text, f"SKILL.md missing script {script}")
+
     def test_commands_mention_real_scripts(self):
         joined = "\n".join(p.read_text(encoding="utf-8") for p in COMMANDS.glob("*.md"))
         for name in ("compress.py", "verify_lossless.py", "recall.py", "forge.py", "selfcheck.py"):
