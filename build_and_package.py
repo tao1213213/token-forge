@@ -51,6 +51,18 @@ def validate_plugin_dir() -> list[str]:
             errs.append(f"manifest missing '{key}'")
     if m.get("name") != PLUGIN_NAME:
         errs.append(f"manifest name {m.get('name')!r} != {PLUGIN_NAME!r}")
+    cmd_dir = m.get("commands")
+    if cmd_dir:
+        target = (ROOT / cmd_dir).resolve()
+        if not target.is_dir():
+            errs.append(f"commands dir missing: {cmd_dir}")
+        else:
+            cmds = sorted(target.glob("*.md"))
+            if not cmds:
+                errs.append(f"commands dir has no *.md: {cmd_dir}")
+            for c in cmds:
+                if not c.read_text(encoding="utf-8").lstrip().startswith("---"):
+                    errs.append(f"command frontmatter must be first line: {c.name}")
     for skill in m.get("skills", []):
         target = (ROOT / skill).resolve()
         if not target.is_dir():

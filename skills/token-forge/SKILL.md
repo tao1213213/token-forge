@@ -14,14 +14,26 @@ license: MIT
 **触发**：压缩上下文、省 token、长对话压缩、10 万字变 1 千字、回忆历史对话、把教训沉淀成规则、上下文窗口快满了、想把原文存档后只留索引。
 **不用**：逐字法务/医疗文本（一个字都不能改）、代码文件本身（要原样用）、短文本无冗余（压了不省还添风险）。
 
+## 命令入口（推荐，装完即可用）
+
+| 命令 | 作用 |
+|---|---|
+| `/token-forge:compress <file>` | 压进三层存储，拿回 `doc_id` 与索引 |
+| `/token-forge:verify <doc_id>` | 校验压缩卡与 L0 是否字节级一致 |
+| `/token-forge:recall <doc_id> <query>` | 按指针回捞事实 |
+| `/token-forge:lesson add\|check "<文本>"` | 记教训成规则 / 查当前上下文命中哪条规则 |
+| `/token-forge:list [--selfcheck]` | 列已压文档 + 环境自检 |
+
+命令里的 `<plugin>` 指插件安装目录；不确定位置先跑 `python <plugin>/scripts/selfcheck.py`，它会打印 `scripts_dir`。
+
 ## 工作流（决策点）
 
 - **Step 0 · 判断对象**：对话→按轮次/发言抽卡；文档→按段落抽卡；表格→按行/列抽卡。先确认是「长且有冗余」才压，短文本直接跳过。
-- **Step 1 · 落库压缩**：`python scripts/compress.py <file|->`（`-` 从 stdin 读）。产出 L0 原文库 + L1 压缩卡 + L2 极简索引，拿回 `doc_id`。
-- **Step 2 · 校验必过**：`python scripts/verify_lossless.py <doc_id>`，**exit 0 = PASS 才继续**；exit 2 = FAIL 必须回退重压或修卡，**不许绕过**。
-- **Step 3 · 只装 L2 索引**：上下文里只放 L2（一行一条：`<seq>.<类型字母> <短头>`，如 `12.n 超时 120 秒`）。需要细节时再查：`python scripts/recall.py <doc_id> <query>` → JSON `{found, gate, card, pointer, l0_excerpt, exact, route}`，按 `pointer` 回捞 L0 原文，`exact=true` 即可引用；`found=false` 表示没有足够证据的卡，别硬答。
-- **Step 4 · 沉淀规则**：任务结束把错误/教训/成功记下来：`python scripts/forge.py lesson add "<一句话>" --kind mistake|lesson|success`（自动蒸馏成规则并自检）。
-- **Step 5 · 下次先查规则**：`python scripts/forge.py rule check "<本次上下文>"`（exit 0 命中 / exit 1 未命中），命中就照规则办。
+- **Step 1 · 落库压缩**：`python <plugin>/scripts/compress.py <file|->`（`-` 从 stdin 读）。产出 L0 原文库 + L1 压缩卡 + L2 极简索引，拿回 `doc_id`。忘了压过什么先查账本：`python <plugin>/scripts/forge.py list`。
+- **Step 2 · 校验必过**：`python <plugin>/scripts/verify_lossless.py <doc_id>`，**exit 0 = PASS 才继续**；exit 2 = FAIL 必须回退重压或修卡，**不许绕过**。
+- **Step 3 · 只装 L2 索引**：上下文里只放 L2（一行一条：`<seq>.<类型字母> <短头>`，如 `12.n 超时 120 秒`）。需要细节时再查：`python <plugin>/scripts/recall.py <doc_id> <query>` → JSON `{found, gate, card, pointer, l0_excerpt, exact, route}`，按 `pointer` 回捞 L0 原文，`exact=true` 即可引用；`found=false` 表示没有足够证据的卡，别硬答。
+- **Step 4 · 沉淀规则**：任务结束把错误/教训/成功记下来：`python <plugin>/scripts/forge.py lesson add "<一句话>" --kind mistake|lesson|success`（自动蒸馏成规则并自检）。
+- **Step 5 · 下次先查规则**：`python <plugin>/scripts/forge.py rule check "<本次上下文>"`（exit 0 命中 / exit 1 未命中），命中就照规则办。
 
 ## 不变量（不可违反）
 
@@ -38,7 +50,7 @@ license: MIT
 | L1 | 压缩卡（每条带指针） | `store/L1/<doc_id>.json` | 结构化的「回忆」 |
 | L2 | 极简索引（`<seq>.<类型字母> <短头>`，预算 ≤1000 字） | `store/L2/<doc_id>.jsonl` | 日常只加载它 |
 
-**回滚**：状态在 `store/forge.db`（SQLite）。规则回滚 `python scripts/forge.py rule rollback --to <版本号>`；清空删数据目录即可，不影响仓库。验收留证：`python scripts/run_acceptance.py`。
+**回滚**：状态在 `store/forge.db`（SQLite）。规则回滚 `python <plugin>/scripts/forge.py rule rollback --to <版本号>`；清空删数据目录即可，不影响仓库。验收留证：`python <plugin>/scripts/run_acceptance.py`。
 
 ## 参考索引
 
@@ -48,11 +60,11 @@ license: MIT
 ## 示例：10 万字对话 → 压缩 → 回捞
 
 ```bash
-python scripts/compress.py benchmarks/dialogue_100k.txt
+python <plugin>/scripts/compress.py benchmarks/dialogue_100k.txt
 # -> doc_id=3f9a1c...（10 万字入 L0，L2 索引 ≤1000 字；实测基准 100,001 字→999 字，100.1x 字符 / 169x token）
-python scripts/verify_lossless.py 3f9a1c...
+python <plugin>/scripts/verify_lossless.py 3f9a1c...
 # -> PASS (exit 0)
-python scripts/recall.py 3f9a1c... "超时是多少"
+python <plugin>/scripts/recall.py 3f9a1c... "超时是多少"
 # -> {"found":true,"card":"超时 120 秒","pointer":"p▸L0#412","l0_excerpt":"...超时为 120 秒...","exact":true}
 ```
 

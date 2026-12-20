@@ -14,7 +14,7 @@
 |---|---|---|---|
 | L0 | 原文逐行存档 | `store/L0/<id>.txt` | 永不删，回捞真源 |
 | L1 | 压缩卡（事实/数字/否定/决定/待办/教训，每条带指针） | `store/L1/<id>.json` | 结构化的「回忆」 |
-| L2 | 极简索引（一行一条 ≤40 字） | `store/L2/index.jsonl` | 日常只加载它 |
+| L2 | 极简索引（`<seq>.<类型字母> <短头>`，预算 ≤1000 字） | `store/L2/<id>.jsonl` | 日常只加载它 |
 
 数据目录默认 `~/.qoder-cn/data/token-forge/`，可用环境变量 `TOKEN_FORGE_HOME` 覆盖。
 
@@ -24,15 +24,41 @@
 install_extension(source="local", kind="plugin", filePath="<...>/token-forge-0.1.0.zip")
 ```
 
-装完新开一个会话，技能目录里应出现 `token-forge:token-forge`。
+装完新开一个会话，技能目录里应出现 `token-forge:token-forge`，命令菜单里出现 `/token-forge:*`。
 
-## 命令
+**脚本在哪**：安装后脚本在插件缓存目录 `~/.qoder-cn/plugins/cache/local/token-forge/<版本>/scripts/`。不确定时跑 `python <plugin>/scripts/selfcheck.py`，它会打印 `scripts_dir` 和 store 路径。
+
+## 命令入口（对话里直接用）
+
+| 命令 | 作用 |
+|---|---|
+| `/token-forge:compress <file>` | 压进三层存储，拿回 `doc_id` 与 L2 索引 |
+| `/token-forge:verify <doc_id>` | 校验压缩卡 vs L0（exit 0 过 / 2 挂） |
+| `/token-forge:recall <doc_id> <query>` | 按指针回捞事实 |
+| `/token-forge:lesson add\|check "<文本>"` | 记教训成规则 / 查规则命中 |
+| `/token-forge:list [--selfcheck]` | 列已压文档 + 环境自检 |
+
+## 命令行
 
 ```bash
-python scripts/compress.py   <file|->            # 压原文 → L0/L1/L2
-python scripts/verify_lossless.py <id>           # 校验压缩卡 vs L0 原文
-python scripts/recall.py     <id> <query>        # 按指针回捞
-python scripts/forge.py      lesson add|rule check|rule list|rule retire|rule rollback --to N|status
+python <plugin>/scripts/compress.py   <file|-> [--json]   # 压原文 → L0/L1/L2
+python <plugin>/scripts/verify_lossless.py <id>           # 校验压缩卡 vs L0 原文
+python <plugin>/scripts/recall.py     <id> <query> [--json] # 按指针回捞
+python <plugin>/scripts/forge.py      list                # 已压文档账本（doc_id/标题/字数/比/时间）
+python <plugin>/scripts/forge.py      lesson add|rule check|rule list|rule retire|rule rollback --to N|status
+python <plugin>/scripts/selfcheck.py  [--json]            # 安装自检（路径/存储/后端）
+```
+
+## 上手三步
+
+```bash
+# 1) 把一段长对话压进去（拿回 doc_id 与 L2 索引）
+python <plugin>/scripts/compress.py 长对话.txt --json
+# 2) 校验必过（exit 0），再把 L2 索引当上下文用
+python <plugin>/scripts/verify_lossless.py <doc_id>
+# 3) 需要细节时回捞；做完记一条教训
+python <plugin>/scripts/recall.py <doc_id> "超时是多少"
+python <plugin>/scripts/forge.py lesson add "上传前必须校验文件 sha256 摘要" --kind mistake
 ```
 
 详见 `skills/token-forge/SKILL.md`。

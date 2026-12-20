@@ -96,6 +96,13 @@ def db_path() -> Path:
     return Path(forge_common.db_path()) if forge_common is not None else _fallback_db_path()
 
 
+def l0_dir(home: Path | None = None) -> Path:
+    """L0 raw archive dir; forge_common owns the layout when present."""
+    if forge_common is not None:
+        return Path(forge_common.l0_dir(home)) if home is not None else Path(forge_common.l0_dir())
+    return (home or data_home()) / "store" / "L0"
+
+
 def now_iso() -> str:
     return str(forge_common.now_iso()) if forge_common is not None else _fallback_now_iso()
 
@@ -630,6 +637,46 @@ def hit_test(conn: sqlite3.Connection) -> dict[str, Any]:
             "missed_lessons": missed, "demoted_rules": demoted}
 
 
+def list_documents() -> dict[str, Any]:
+    """Ledger of compressed documents: doc_id, a one-line title, sizes, ratio, time."""
+    home = data_home()
+    conn = connect()
+    rows: list[dict[str, Any]] = []
+    try:
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(documents)")}
+        sel = "id, source_path, created_at"
+        if "chars" in cols:
+            sel += ", chars"
+        if "index_chars" in cols:
+            sel += ", index_chars"
+        for row in conn.execute(f"SELECT {sel} FROM documents ORDER BY created_at DESC"):
+            doc_id, source_path, created_at = row[0], row[1], row[2]
+            chars = row[3] if "chars" in cols else None
+            idx = row[4] if "index_chars" in cols else None
+            title = ""
+            l0 = l0_dir(home) / f"{doc_id}.txt"
+            try:
+                first = l0.read_text(encoding="utf-8").splitlines()[0]
+                title = first.split("	", 1)[1] if "	" in first else first
+            except (OSError, IndexError):
+                pass
+            title = title.strip()
+            if len(title) > 30:
+                title = title[:29] + "…"
+            rows.append({
+                "doc_id": doc_id,
+                "title": title,
+                "source_path": source_path,
+                "input_chars": chars,
+                "index_chars": idx,
+                "ratio_chars": round(chars / idx, 1) if chars and idx else None,
+                "created_at": created_at,
+            })
+    finally:
+        conn.close()
+    return {"count": len(rows), "documents": rows}
+
+
 def status(conn: sqlite3.Connection) -> dict[str, Any]:
     def count(sql: str) -> int:
         return int(conn.execute(sql).fetchone()[0])
@@ -717,6 +764,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("hit-test", help="replay stored lessons against active rules")
     sub.add_parser("replay", help="alias of hit-test")
     sub.add_parser("status", help="show counts")
+    sub.add_parser("list", help="list compressed documents (doc_id, title, sizes, ratio, time)")
     sub.add_parser("export", help="export rules as JSON")
     im = sub.add_parser("import", help="import rules from a JSON export file")
     im.add_argument("path")
@@ -756,6 +804,8 @@ def main(argv: list[str] | None = None) -> int:
             _emit(hit_test(conn)); return 0
         if args.cmd == "status":
             _emit(status(conn)); return 0
+        if args.cmd == "list":
+            _emit(list_documents()); return 0
         if args.cmd == "export":
             _emit(export_rules(conn)); return 0
         if args.cmd == "import":
