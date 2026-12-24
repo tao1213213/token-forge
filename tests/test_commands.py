@@ -13,6 +13,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
 COMMANDS = ROOT / "commands"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import build_and_package as bp  # noqa: E402
 
 
 class TestCommands(unittest.TestCase):
@@ -86,6 +90,13 @@ class TestLedgerAndSelfcheck(unittest.TestCase):
         self.assertIn("scripts_dir", out["checks"]["layout"])
         self.assertIn("home", out["checks"]["store"])
         self.assertIn("backend", out["checks"]["token_backend"])
+
+
+class TestPackageContents(unittest.TestCase):
+    def test_package_excludes_maintenance_skill_and_builder(self):
+        rels = {p.relative_to(ROOT).as_posix() for p in bp.collected_files()}
+        self.assertFalse(any(r.startswith("verify-token-forge/") for r in rels), rels)
+        self.assertNotIn("build_and_package.py", rels)
 
 
 if __name__ == "__main__":

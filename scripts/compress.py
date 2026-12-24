@@ -65,7 +65,12 @@ def main(argv: list[str] | None = None) -> int:
     else:
         summary["token_backend"] = fc.token_backend()
     summary["index_fits"] = res.index_chars <= args.max_index_chars
-    if not summary["index_fits"]:
+    if res.index_mode == "ranges":
+        fit_txt = "fits" if summary["index_fits"] else "still exceeds"
+        summary["note"] = (f"adaptive range index used: 连续必留卡已按 <start>-<end>.<kind-letter> 区间行压缩；"
+                           f"L1 未删卡（保留全部 {res.cards_count} 张卡片）；"
+                           f"index_chars={res.index_chars} {fit_txt} --max-index-chars={args.max_index_chars}")
+    elif not summary["index_fits"]:
         summary["note"] = (f"index_chars={res.index_chars} exceeds --max-index-chars={args.max_index_chars}: "
                            f"{res.mandatory_count} cards carry a number or negation (never dropped) and cannot be "
                            f"shortened further without losing facts")

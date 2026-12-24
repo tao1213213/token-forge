@@ -1,0 +1,117 @@
+# verify-token-forge core journey (run071547)
+TOKEN_FORGE_HOME=C:\Users\78227\AppData\Local\Temp\tf-verify-run071547
+
+$ python scripts/selfcheck.py --json
+EXIT=0
+{
+  "ok": true,
+  "checks": {
+    "layout": {
+      "ok": true,
+      "plugin_dir": "C:\\Qoder工作区\\token-forge",
+      "scripts_dir": "C:\\Qoder工作区\\token-forge\\scripts",
+      "missing_scripts": [],
+      "skill_md": "C:\\Qoder工作区\\token-forge\\skills\\token-forge\\SKILL.md"
+    },
+    "python": {
+      "ok": true,
+      "version": "3.12.10",
+      "executable": "C:\\Users\\78227\\AppData\\Local\\Programs\\Python\\Python312\\python.exe"
+    },
+    "store": {
+      "ok": true,
+      "home": "C:\\Users\\78227\\AppData\\Local\\Temp\\tf-verify-run071547",
+      "writable": [
+        "L0",
+        "L1",
+        "L2"
+      ]
+    },
+    "token_backend": {
+      "ok": true,
+      "backend": "tiktoken:cl100k_base"
+    }
+  }
+}
+
+
+$ python scripts/compress.py benchmarks/dialogue_100k.txt --json
+EXIT=0
+{
+  "doc_id": "44aec4fffb1e",
+  "input_chars": 100001,
+  "input_tokens": 112972,
+  "index_chars": 999,
+  "index_tokens": 668,
+  "cards_count": 1976,
+  "kept_hard_count": 1944,
+  "dropped_count": 6059,
+  "l0_path": "C:\\Users\\78227\\AppData\\Local\\Temp\\tf-verify-run071547\\store\\L0\\44aec4fffb1e.txt",
+  "l1_path": "C:\\Users\\78227\\AppData\\Local\\Temp\\tf-verify-run071547\\store\\L1\\44aec4fffb1e.json",
+  "l2_path": "C:\\Users\\78227\\AppData\\Local\\Temp\\tf-verify-run071547\\store\\L2\\44aec4fffb1e.jsonl",
+  "ratio_chars": 100.1,
+  "ratio_tokens": 169.12,
+  "mandatory_count": 121,
+  "lines": 250,
+  "dropped_cards": 4223,
+  "dropped_segments": 1836,
+  "dropped_meaning": "dropped_cards = cards that never made it into L1 (deduped gists + repeated mandatory carriers); dropped_segments = L0 pieces folded into a pointer; dropped_count (legacy/DB) = dropped_cards + dropped_segments. Dropped text is still byte-exact recoverable from L0 via pointers.",
+  "token_backend": "tiktoken:cl100k_base",
+  "index_fits": true
+}
+
+
+$ python scripts/verify_lossless.py 44aec4fffb1e
+EXIT=0
+[PASS] doc=44aec4fffb1e  checks={"structure": true, "pointer": true, "verbatim": true, "normalised_cards": 0, "manifest_canonical": true, "manifest": true, "signals": true, "coverage": true, "no_invented_numbers": true}
+  L0 共 251 行 / 100002 字；卡片 1976 张（硬事实 1944，gist 32）；必检 token 5917 个，缺失 0 个
+
+
+$ python scripts/recall.py 44aec4fffb1e "超时是多少" --json
+EXIT=0
+{
+  "found": true,
+  "doc_id": "44aec4fffb1e",
+  "query": "超时是多少",
+  "card": {
+    "seq": 161,
+    "kind": "num",
+    "text": "请求超时 120 秒",
+    "pointer": "p▸44aec4fffb1e#L15-15",
+    "mandatory": true
+  },
+  "pointer": "p▸44aec4fffb1e#L15-15",
+  "l0_excerpt": "产品: 顺便提一下：请求超时 120 秒。你大概有数了吧？敲定周五复盘一次。下一步把备注里的问题清掉。先把思路理顺，把边界情况想清楚。哈哈，行，那就这样。这个方案不太行。大概两三天能出结果。这个方案不太行。你先别急着上线。我暂时没法确认。哈哈，行，那就这样。待办：把会议纪要归档。别催，还在跑。我理解，这里还有一点要确认。我们拍板先按最小版本走。你先列一下主要步骤给我看。这个思路我不太认同。回滚脚本先别提。文档还没补，先记着。你先别急着上线。别催，还在跑。我理解，这里还有一点要确认。哈哈，行，那就这样。这事排到第3轮评审再说。（群里有人发了个表情）嗯嗯，收到。第 4 季度要不要加人还没定。这个方案不太行。嗯嗯，收到。（电话里插了一句题外话）大概两三天能出结果。顺手把第 5 条验收项勾上。文档还没补，先记着。哈哈，行，那就这样。",
+  "exact": true,
+  "margin": 62.499849,
+  "score": 65.999839,
+  "gat
+
+$ python scripts/recall.py 44aec4fffb1e "今天天气怎么样" --json
+EXIT=1
+{
+  "found": false,
+  "doc_id": "44aec4fffb1e",
+  "query": "今天天气怎么样",
+  "card": null,
+  "pointer": null,
+  "l0_excerpt": "",
+  "exact": false,
+  "margin": 0.0,
+  "gate": "no_lexical_evidence"
+}
+
+
+$ python scripts/forge.py list
+EXIT=0
+{"count": 1, "documents": [{"doc_id": "44aec4fffb1e", "title": "用户: 补充一下：代码助手统一换成 Codex，后面就按这…", "source_path": "C:\\Qoder工作区\\token-forge\\benchmarks\\dialogue_100k.txt", "input_chars": 100001, "index_chars": 999, "ratio_chars": 100.1, "created_at": "2026-12-21T07:15:49+08:00"}]}
+
+
+$ forge lesson add / rule check
+lesson EXIT=0 | hit EXIT=0 | miss EXIT=1
+{"lesson_id": 1, "duplicate": false, "rule_id": 1, "retired": null, "rule": "当上传前时必须校验文件 sha256 摘要", "pattern": "sha256", "state": "active"}
+
+{"hit": true, "rule_id": 1, "version": 1, "rule": "当上传前时必须校验文件 sha256 摘要", "score": 1}
+
+{"hit": false, "rule_id": null, "version": null, "rule": null, "score": 0}
+

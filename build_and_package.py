@@ -15,8 +15,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 PLUGIN_NAME = "token-forge"
-EXCLUDE_DIRS = {".git", "__pycache__", "evidence", "tests", "benchmarks", "dist"}
-EXCLUDE_FILES = {".gitignore"}
+EXCLUDE_DIRS = {".git", "__pycache__", "evidence", "tests", "benchmarks", "dist", "verify-token-forge"}
+EXCLUDE_FILES = {".gitignore", "build_and_package.py"}
 EXCLUDE_SUFFIXES = {".pyc", ".pyo"}
 GIT = ["git", "-c", "core.quotepath=false"]
 

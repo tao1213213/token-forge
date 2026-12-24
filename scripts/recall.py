@@ -185,6 +185,13 @@ def _score(query: str, terms: list[str], nums: list[str], card: dict, card_grams
             df = _CARD_FREQ.get(t, 1)
             if df <= 3 and not (set(t) <= _STOP_CHARS):
                 s += 40.0 / df
+        # topic anchor: the query's leading rare content bigram is the topic; when a
+        # card carries that anchor AND at least one other query bigram, give it a
+        # rarity-weighted bonus. This keeps a generic suffix collision ('字数上限' in
+        # '单卡字数上限') from outranking the card that actually carries the topic ('索引').
+        anchor, anchor_df = _topic_anchor(q_norm or query)
+        if anchor and anchor in shared and anchor in text and len(shared - {anchor}) >= 1:
+            s += ANCHOR_WEIGHT / anchor_df
     # a question that asks for an amount ('...多少', '多少秒', '几次' with no
     # literal number in the query) is answered by a card that has a number -
     # only when the card already shares enough of the question's characters.
@@ -207,9 +214,28 @@ def _score(query: str, terms: list[str], nums: list[str], card: dict, card_grams
 
 
 _CARD_FREQ: dict[str, int] | None = None
+ANCHOR_MAX_DF = 5
+ANCHOR_WEIGHT = 160.0  # topic-anchor bonus divided by its card frequency
 _STOP_CHARS = set("还有哪些吗呢的吧啊要能会该就都也一点这那个了是不在于")
 _PARTICLES = set("还有哪些吗呢的了吧啊要能会该就都也还")
 _Q_PARTICLES = set("还有哪些吗呢的了吧啊")
+
+
+def _topic_anchor(q_norm: str) -> tuple[str, int]:
+    """Leading rare content bigram of the cleaned query: skip stop-char bigrams and
+    bigrams absent from L1, then take the first one that appears in at most
+    ANCHOR_MAX_DF cards. Returns (bigram, df), or ('', 0) when none exists."""
+    freq = _CARD_FREQ or {}
+    for m in _CJK_RUN_RE.finditer(q_norm or ""):
+        run = m.group(0)
+        for i in range(len(run) - 1):
+            b = run[i:i + 2]
+            if any(ch in _QUERY_STOP_CHARS for ch in b):
+                continue
+            df = freq.get(b, 0)
+            if 1 <= df <= ANCHOR_MAX_DF:
+                return b, df
+    return "", 0
 
 # --------------------------------------------------------------------------- confidence gate (R3)
 # A "found" answer must be backed by lexical evidence that the card really answers the

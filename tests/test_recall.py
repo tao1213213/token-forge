@@ -151,6 +151,18 @@ class TestRegressionR3(RecallEnv):
                 hits += 1
         self.assertGreaterEqual(hits, 18, f"only {hits}/20 heldout facts recalled")
 
+    def test_topic_anchor_breaks_index_char_limit_collision(self):
+        # "索引字数上限" shares the generic suffix "字数上限" with the wrong
+        # "单卡字数上限 40 字" card; the rare topic anchor "索引" must win.
+        res = self.compress_file(BENCH / "dialogue_100k.txt")
+        r = self.recall(res["doc_id"], "索引字数上限")
+        self.assertTrue(r["found"], r)
+        card_text = r["card"]["text"]
+        self.assertIn("索引上限", card_text)
+        self.assertIn("1000", card_text)
+        self.assertNotIn("单卡", card_text)
+        self.assertIn("索引上限 1000", r["l0_excerpt"])
+
     def test_card_hits_always_carry_route_card(self):
         text = ("用户: 请求超时 120 秒。\n"
                 "用户: 负责人是林岚。\n"

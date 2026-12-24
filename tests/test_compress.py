@@ -246,6 +246,8 @@ class TestCompress(ForgeEnv):
         res = self.compress(text, "--max-index-chars", "120", "--no-tokens")
         self.assertFalse(res["index_fits"])
         self.assertIn("note", res)
+        self.assertIn("区间", res["note"])
+        self.assertIn("L1", res["note"])
         self.assertGreater(res["index_chars"], 120)
         code, rep = self.verify(res["doc_id"])
         self.assertEqual(code, 0, rep["mismatches"])
@@ -587,6 +589,101 @@ class TestRegressionR4(ForgeEnv):
             self.assertLessEqual(len(row), 40, row)
             # every row carries its kind letter; never the old bare "<seq>."
             self.assertRegex(row, r"^\d+\.[ngcdqtlmpsx]( |$)")
+        # per-card floor fits this budget: the existing per-card format is unchanged
+        self.assertEqual(res.get("index_mode"), "cards")
+
+    def test_doc_long_adaptive_range_index_fits_1000_and_keeps_l1(self):
+        text = (BENCH / "doc_long.txt").read_text(encoding="utf-8")
+        res = self.compress(text, "--max-index-chars", "1000", "--no-tokens")
+        self.assertTrue(res["index_fits"], res)
+        self.assertLessEqual(res["index_chars"], 1000)
+        self.assertEqual(res["cards_count"], 474)
+        self.assertEqual(res["mandatory_count"], 416)
+        self.assertEqual(res.get("index_mode"), "ranges")
+        note = res.get("note", "")
+        self.assertIn("区间", note)
+        self.assertIn("L1", note)
+        self.assertIn("未删卡", note)
+        idx_text = (self.home / "store" / "L2" / f"{res['doc_id']}.jsonl").read_text(encoding="utf-8")
+        self.assertEqual(len(idx_text), res["index_chars"])
+        rows = idx_text.split("\n")
+        self.assertTrue(rows)
+        cards = fc.load_cards(res["doc_id"], self.home)
+        self.assertEqual(len(cards), 474)
+        by_seq = {c["seq"]: c for c in cards}
+        mandatory = {c["seq"] for c in cards if c.get("mandatory")}
+        covered = []
+        for row in rows:
+            m = re.match(r"^(\d+)-(\d+)\.([ngcdqtlmpsx*])$", row)
+            self.assertIsNotNone(m, row)
+            s, e, letter = int(m.group(1)), int(m.group(2)), m.group(3)
+            self.assertTrue(1 <= s <= e, row)
+            self.assertLessEqual(e - s + 1, 8, row)
+            seqs = list(range(s, e + 1))
+            covered.extend(seqs)
+            self.assertTrue(all(q in mandatory for q in seqs), row)
+            kinds = {by_seq[q]["kind"] for q in seqs}
+            if letter == "*":
+                self.assertGreater(len(kinds), 1, row)
+            else:
+                self.assertEqual(len(kinds), 1, row)
+                self.assertEqual(cc.KIND_LETTER[next(iter(kinds))], letter, row)
+        self.assertEqual(sorted(covered), sorted(mandatory))
+        code, rep = self.verify(res["doc_id"])
+        self.assertEqual(code, 0, rep["mismatches"])
+        self.assertTrue(rep["pass"])
+        self.assertTrue(rep["checks"]["manifest"])
+        self.assertTrue(rep["checks"]["coverage"])
+        # DB index_rows use the start seq and point at the first card of the range
+        conn = fc.connect(fc.db_path(self.home))
+        try:
+            db_rows = conn.execute(
+                "SELECT seq, text, pointer FROM index_rows WHERE doc_id=? ORDER BY seq",
+                (res["doc_id"],)).fetchall()
+        finally:
+            conn.close()
+        self.assertEqual(len(db_rows), len(rows))
+        for r in db_rows:
+            start = int(r["text"].split("-")[0])
+            self.assertEqual(r["seq"], start)
+            self.assertEqual(r["pointer"], by_seq[start]["pointer"])
+        # recall reads L1 cards, so it is unaffected by the range-only L2
+        rec = self.recall(res["doc_id"], "单节点并发上限是多少？")
+        self.assertTrue(rec["found"], rec)
+        self.assertIn("904", rec["l0_excerpt"])
+
+    def test_range_index_kind_letters_and_start_seq(self):
+        kinds = {1: "num", 2: "neg", 3: "neg", 4: "num", 5: "gist", 6: "neg", 7: "neg"}
+        cards = [
+            {"seq": i, "kind": kinds[i], "text": f"事实 {i}",
+             "pointer": f"p▸abcdef123456#L{i}-{i}"}
+            for i in range(1, 8)
+        ]
+        mandatory = {1, 2, 3, 4, 6, 7}
+        rows, index_text, dropped = cc.build_index(cards, max_chars=15, mandatory_seq=mandatory)
+        self.assertEqual([r["text"] for r in rows], ["1-4.*", "6-7.g"])
+        self.assertEqual([r["seq"] for r in rows], [1, 6])
+        self.assertEqual([r["pointer"] for r in rows],
+                         ["p▸abcdef123456#L1-1", "p▸abcdef123456#L6-6"])
+        self.assertEqual(index_text, "1-4.*\n6-7.g")
+        self.assertEqual(dropped, [5])
+
+    def test_range_index_escalates_to_16_when_8_still_exceeds_budget(self):
+        cards = [{"seq": i, "kind": "num", "text": f"数值事实 {i}",
+                  "pointer": f"p▸abcdef123456#L{i}-{i}"} for i in range(1, 301)]
+        rows, index_text, dropped = cc.build_index(cards, max_chars=200,
+                                                   mandatory_seq=set(range(1, 301)))
+        self.assertLessEqual(len(index_text), 200)
+        self.assertTrue(rows)
+        self.assertTrue(any(r["text"].count("-") == 1 for r in rows))
+        spans = []
+        for r in rows:
+            m = re.match(r"^(\d+)-(\d+)\.n$", r["text"])
+            self.assertIsNotNone(m, r["text"])
+            spans.append(int(m.group(2)) - int(m.group(1)) + 1)
+        self.assertTrue(any(span > 8 for span in spans), spans[:5])
+        self.assertLessEqual(max(spans), 16)
+        self.assertEqual(dropped, [])
 
 
 if __name__ == "__main__":

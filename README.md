@@ -14,17 +14,17 @@
 |---|---|---|---|
 | L0 | 原文逐行存档 | `store/L0/<id>.txt` | 永不删，回捞真源 |
 | L1 | 压缩卡（事实/数字/否定/决定/待办/教训，每条带指针） | `store/L1/<id>.json` | 结构化的「回忆」 |
-| L2 | 极简索引（`<seq>.<类型字母> <短头>`，预算 ≤1000 字） | `store/L2/<id>.jsonl` | 日常只加载它 |
+| L2 | 极简索引（`<seq>.<类型字母> <短头>`；超预算时自动合并为 `<起>-<终>.<类型>` 区间，预算 ≤1000 字） | `store/L2/<id>.jsonl` | 日常只加载它 |
 
 数据目录默认 `~/.qoder-cn/data/token-forge/`，可用环境变量 `TOKEN_FORGE_HOME` 覆盖。
 
 ## 安装（Qoder 插件）
 
 ```text
-install_extension(source="local", kind="plugin", filePath="<...>/token-forge-0.1.0.zip")
+install_extension(source="local", kind="plugin", filePath="<...>/token-forge-0.1.3.zip")
 ```
 
-装完新开一个会话，技能目录里应出现 `token-forge:token-forge`，命令菜单里出现 `/token-forge:*`。
+装完新开一个会话，技能目录里应出现 `token-forge:token-forge`。本机 Qoder 只加载插件的 `skills`，`commands/*.md` 不会注册成斜杠命令。
 
 **脚本在哪**：安装后脚本在插件缓存目录 `~/.qoder-cn/plugins/cache/local/token-forge/<版本>/scripts/`。不确定时跑 `python <plugin>/scripts/selfcheck.py`，它会打印 `scripts_dir` 和 store 路径。
 
@@ -67,6 +67,12 @@ python <plugin>/scripts/forge.py lesson add "上传前必须校验文件 sha256 
 ```
 
 详见 `skills/token-forge/SKILL.md`。
+
+## v0.1.3
+
+- 长文档必留卡过多时，L2 自动改用区间索引；L1 卡片与零损失校验不减少。
+- 修复“索引字数上限”被“单卡字数上限”等同模板召回顶掉的问题。
+- 插件包排除维护用 `verify-token-forge` 与打包脚本自身。
 
 ## 回滚
 

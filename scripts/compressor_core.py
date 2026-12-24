@@ -943,6 +943,44 @@ def index_row_text(seq: int, kind: str, text: str, short_len: int | None = None)
     return (base + " " + head) if head else base
 
 
+# Range index fallback: when the per-card mandatory marker floor exceeds the budget,
+# consecutive mandatory seqs are grouped into `<start>-<end>.<kind-letter>` rows.
+# Mixed-kind groups use `*`. Larger groups (16/32) are only tried for non-tiny budgets;
+# below RANGE_ESCALATION_MIN_BUDGET we keep the 8-card resolution and report index_fits=false.
+RANGE_GROUP_SIZES = (8, 16, 32)
+RANGE_ESCALATION_MIN_BUDGET = 200
+
+
+def _range_index_rows(by_seq: dict[int, dict], chosen: set[int], group_size: int) -> tuple[list[dict], str]:
+    """Build range rows for consecutive mandatory seqs in chunks of at most group_size."""
+    rows: list[dict] = []
+    seqs = sorted(chosen)
+    i = 0
+    while i < len(seqs):
+        j = i
+        while j + 1 < len(seqs) and seqs[j + 1] == seqs[j] + 1:
+            j += 1
+        run = seqs[i:j + 1]
+        for k in range(0, len(run), group_size):
+            chunk = run[k:k + group_size]
+            start, end = chunk[0], chunk[-1]
+            kinds = {by_seq[q]["kind"] for q in chunk}
+            if len(kinds) == 1:
+                kind = next(iter(kinds))
+                letter = KIND_LETTER.get(kind, "?")
+            else:
+                kind = "*"
+                letter = "*"
+            rows.append({
+                "seq": start,
+                "kind": kind,
+                "text": f"{start}-{end}.{letter}",
+                "pointer": by_seq[start]["pointer"],
+            })
+        i = j + 1
+    return rows, "\n".join(r["text"] for r in rows)
+
+
 def build_index(cards: list[dict], max_chars: int, mandatory_seq: set[int] | None = None,
                 min_short: int = 10) -> tuple[list[dict], str, list[int]]:
     """Select cards for the L2 index.
@@ -952,15 +990,20 @@ def build_index(cards: list[dict], max_chars: int, mandatory_seq: set[int] | Non
 
     Budget-aware (R4):
       1. every card in mandatory_seq gets a marker-only row `<seq>.<kind-letter>` first;
-         if even that floor exceeds max_chars the floor wins (mandatory facts are never
-         dropped from L2, the caller reports index_fits=false honestly).
-      2. optional cards are added with marker-only rows while they fit.
-      3. leftover budget buys a verbatim semantic head (card text minus speaker prefix),
-         assigned round-robin one char at a time in priority order (mandatory by kind,
-         then optional by kind) so every row present gets something before any row is
+         if that per-card floor exceeds max_chars, consecutive mandatory seqs are
+         compressed into range rows `<start>-<end>.<kind-letter>` (same-kind letter or
+         `*` when mixed), starting at 8 cards per range and trying 16/32 only when the
+         budget is not tiny. If even the coarsest range floor exceeds max_chars, the
+         floor wins and the caller reports index_fits=false honestly. L1 cards are never
+         touched: L2 is an index, not the source of truth.
+      2. optional cards are not added: they stay in L1 and are reachable via recall.
+      3. when the per-card floor fits, the existing format is unchanged: leftover budget
+         buys a verbatim semantic head (card text minus speaker prefix), assigned
+         round-robin one char at a time in priority order (mandatory by kind, then
+         optional by kind) so every row present gets something before any row is
          lengthened further. Heads are returned verbatim (possibly + '…').
       4. rows are emitted sorted by seq; index_text is their newline join (<= max_chars
-         whenever the marker floor itself is <= max_chars).
+         whenever the marker/range floor itself is <= max_chars).
     """
     mandatory_seq = set(mandatory_seq or ())
     by_seq = {c["seq"]: c for c in cards}
@@ -976,6 +1019,17 @@ def build_index(cards: list[dict], max_chars: int, mandatory_seq: set[int] | Non
     # whose markers alone would blow a 1000-char budget; adding them one by one with a
     # full re-render is O(n^2)). The mandatory marker floor + semantic heads are what the
     # index is for; optional cards stay in L1 and are reachable via recall.
+    floor_text = render(head)
+    if len(floor_text) > max_chars and chosen:
+        rows: list[dict] = []
+        index_text = floor_text
+        for group_size in RANGE_GROUP_SIZES:
+            if group_size > RANGE_GROUP_SIZES[0] and max_chars < RANGE_ESCALATION_MIN_BUDGET:
+                break
+            rows, index_text = _range_index_rows(by_seq, chosen, group_size)
+            if len(index_text) <= max_chars:
+                break
+        return rows, index_text, [s for s in by_seq if s not in chosen]
     _add_semantic_heads(by_seq, chosen, mandatory_seq, max_chars, max_head, head, render)
     index_text = render(head)
     # defensive: the per-step accounting above must keep the bound; if a row text ever
@@ -1113,6 +1167,7 @@ class CompressResult:
     dropped_cards: int = 0
     dropped_segments: int = 0
     dropped_meaning: str = ""
+    index_mode: str = "cards"
 
     def as_dict(self) -> dict:
         d = self.__dict__.copy()
@@ -1208,8 +1263,10 @@ def compress_text(raw_text: str, source_path: str | None = None, max_index_chars
     # ---- L2 index
     if text == "":
         index_rows, index_text, _ = [], "", []
+        index_mode = "cards"
     else:
         index_rows, index_text, _ = build_index(cards, max_index_chars, mandatory)
+        index_mode = "ranges" if any("-" in r["text"].split(".", 1)[0] for r in index_rows) else "cards"
 
     # ---- persist L0 / L1 / L2
     l0_path = fc.l0_dir(home) / f"{doc_id}.txt"
@@ -1285,4 +1342,4 @@ def compress_text(raw_text: str, source_path: str | None = None, max_index_chars
                           kept_hard_count=kept_hard, dropped_count=dropped, l0_path=str(l0_path),
                           l1_path=str(l1_path), l2_path=str(l2_path), ratio_chars=ratio_chars,
                           ratio_tokens=ratio_tokens, mandatory_count=len(mandatory), lines=len(l0_lines),
-                          **dropped_meta)
+                          index_mode=index_mode, **dropped_meta)
